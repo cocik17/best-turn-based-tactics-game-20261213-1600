@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Tactics — 12 Missions · 8 Classes · 10 Foes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #3a2a20 0%, #1c1712 55%, #120e0a 100%);
+    color: #f0e6d2;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 22px 8px;
+    border-bottom: 3px solid #e0683c;
+    background: linear-gradient(180deg, rgba(224,104,60,0.16), rgba(0,0,0,0));
+  }
+  .game-title { font-size: 34px; letter-spacing: 2px; color: #ffd9a0; text-shadow: 0 2px 0 #7c3a18, 0 4px 14px rgba(0,0,0,0.6); }
+  .game-title .flame { color: #ff8a4a; }
+  .headline-counts {
+    font-size: 27px; font-weight: bold; letter-spacing: 1px; color: #ffffff;
+    background: linear-gradient(90deg, #9c3f1d, #c9552a);
+    padding: 7px 18px; border-radius: 10px; border: 2px solid #ffb37a;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5); white-space: nowrap;
+  }
+  main { padding: 12px 16px; }
+  .screen-head { display: flex; align-items: baseline; gap: 18px; margin: 2px 4px 10px; flex-wrap: wrap; }
+  .screen-head h2 { font-size: 28px; color: #ffd9a0; letter-spacing: 1px; }
+  .screen-head .sub { font-size: 17px; color: #c9b48c; }
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer;
+    background: #3d3226; color: #f0e6d2; border: 2px solid #8a7350; border-radius: 9px;
+    padding: 8px 16px; transition: background 0.12s, transform 0.12s;
+  }
+  .btn:hover:not(:disabled) { background: #55452f; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-attack { background: #b23a28; border-color: #ff9a7a; color: #fff; }
+  .btn-attack:hover { background: #cf4a32; }
+  .btn-wait { background: #2e5d8a; border-color: #7ab3e0; color: #fff; }
+  .btn-end { background: linear-gradient(180deg, #e07a3c, #b9551f); border-color: #ffb37a; color: #fff; font-size: 18px; padding: 10px 22px; }
+  .spacer { flex: 1; }
+
+  /* Campaign */
+  #campaign-map {
+    position: relative; width: 1010px; height: 560px; margin: 0 auto;
+    background:
+      radial-gradient(300px 160px at 12% 88%, rgba(143,191,95,0.30), transparent 70%),
+      radial-gradient(340px 180px at 45% 30%, rgba(194,165,88,0.28), transparent 70%),
+      radial-gradient(320px 200px at 78% 65%, rgba(223,232,238,0.20), transparent 70%),
+      radial-gradient(360px 220px at 94% 12%, rgba(194,59,46,0.34), transparent 70%),
+      linear-gradient(160deg, #2c3a26 0%, #3d3423 45%, #33231c 100%);
+    border: 3px solid #8a7350; border-radius: 16px;
+    box-shadow: inset 0 0 80px rgba(0,0,0,0.55), 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .campaign-path { position: absolute; inset: 0; width: 1010px; height: 560px; }
+  .mission-node {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 140px; padding: 7px 8px 6px; text-align: center; cursor: pointer;
+    font-family: inherit; color: #f0e6d2;
+    background: rgba(28,22,16,0.88); border: 2px solid #e8b93e; border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+  }
+  .mission-node:hover:not(.locked) { background: rgba(74,52,28,0.95); transform: translate(-50%, -54%); }
+  .mission-node.locked { border-color: #5e5344; opacity: 0.62; cursor: default; }
+  .mission-node.cleared { border-color: #57c84e; }
+  .node-num {
+    font-size: 19px; font-weight: bold; color: #1c1712;
+    background: #e8b93e; border-radius: 50%; width: 30px; height: 30px; line-height: 30px;
+  }
+  .locked .node-num { background: #5e5344; font-size: 15px; }
+  .node-name { font-size: 15px; font-weight: bold; line-height: 1.15; }
+  .node-meta { font-size: 11.5px; color: #c9b48c; line-height: 1.2; }
+  .node-stars { font-size: 15px; color: #ffd23e; letter-spacing: 2px; }
+
+  /* Battle */
+  .battle-wrap { display: flex; gap: 14px; justify-content: center; align-items: flex-start; }
+  #board {
+    width: 868px; height: 620px; border: 3px solid #8a7350; border-radius: 10px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.6); cursor: pointer; background: #2c3a26;
+  }
+  .side-panel { width: 352px; display: flex; flex-direction: column; gap: 10px; }
+  .counters {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; text-align: center;
+  }
+  .counter {
+    background: rgba(28,22,16,0.9); border: 2px solid #8a7350; border-radius: 10px; padding: 6px 2px;
+  }
+  .counter span { display: block; font-size: 11px; letter-spacing: 1px; color: #c9b48c; }
+  .counter b { font-size: 26px; color: #ffffff; }
+  .counter .phase-player { color: #7ab3e0; font-size: 15px; }
+  .counter .phase-enemy { color: #ff8a7a; font-size: 15px; }
+  .counter .phase-over { color: #ffd23e; font-size: 15px; }
+  #unit-panel {
+    background: rgba(28,22,16,0.92); border: 2px solid #8a7350; border-radius: 12px;
+    padding: 12px 14px; min-height: 196px;
+  }
+  #unit-panel h3 { font-size: 23px; color: #ffd9a0; margin-bottom: 2px; }
+  .ability { color: #ffb37a; font-style: italic; font-size: 15px; margin-bottom: 8px; }
+  .forecast-line { font-size: 18px; margin-bottom: 8px; }
+  .forecast-grid { display: grid; grid-template-columns: 1fr auto; row-gap: 5px; font-size: 16.5px; }
+  .forecast-grid span { color: #c9b48c; }
+  .forecast-grid b { color: #ffffff; text-align: right; }
+  .hint { font-size: 15px; color: #d8c9a8; line-height: 1.45; margin-top: 6px; }
+  .panel-buttons { display: flex; gap: 10px; margin-top: 12px; }
+  .panel-buttons .btn { flex: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 14px; color: #d8c9a8; }
+  .legend .sw { display: inline-block; width: 15px; height: 15px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+  .sw.move { background: rgba(52,120,230,0.65); border: 1px solid #a0cdff; }
+  .sw.atk { background: rgba(224,60,44,0.55); border: 1px solid #ff8a7a; }
+  .sw.ally { background: #2e6fd8; border-radius: 50%; }
+  .sw.foe { background: #c23b2e; border-radius: 50%; }
+  #battle-log {
+    background: rgba(18,14,10,0.85); border: 2px solid #5e5344; border-radius: 12px;
+    padding: 9px 13px; font-size: 14.5px; line-height: 1.5; color: #d8c9a8; min-height: 118px;
+  }
+  #battle-log div:first-child { color: #ffffff; }
+  .battle-buttons { display: flex; gap: 9px; }
+  .battle-buttons .btn { flex: 1; }
+  .battle-buttons .btn-end { flex: 1.6; }
+
+  /* Roster */
+  #roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1240px; margin: 0 auto; }
+  .class-card {
+    display: flex; gap: 10px; align-items: flex-start; background: rgba(28,22,16,0.92);
+    border: 2px solid #8a7350; border-radius: 14px; padding: 8px 12px;
+  }
+  .class-card canvas { flex: 0 0 auto; width: 76px; height: 76px; }
+  .class-card > div { flex: 1; min-width: 0; }
+  .class-card h3 { font-size: 21px; color: #ffd9a0; }
+  .class-card .ability { margin-bottom: 5px; font-size: 13.5px; }
+  .class-card p { font-size: 13px; color: #d8c9a8; line-height: 1.35; margin-top: 5px; }
+  .stat-row { display: grid; grid-template-columns: 32px 1fr 22px; align-items: center; gap: 6px; font-size: 12.5px; color: #c9b48c; margin: 2px 0; }
+  .stat-row b { color: #fff; text-align: right; }
+  .stat-bar { height: 8px; background: #453a2a; border-radius: 4px; overflow: hidden; }
+  .stat-bar div { height: 100%; background: linear-gradient(90deg, #e0683c, #e8b93e); }
+  .range-line { font-size: 13px; color: #ffb37a; margin-top: 4px; }
+  .foe-title { max-width: 1240px; margin: 10px auto 6px; font-size: 20px; color: #ff9a7a; }
+  #foe-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 1240px; margin: 0 auto; }
+  .foe-chip {
+    display: flex; align-items: center; gap: 8px; background: rgba(40,24,20,0.92);
+    border: 2px solid #8a4a3a; border-radius: 12px; padding: 3px 10px;
+  }
+  .foe-chip canvas { flex: 0 0 auto; width: 48px; height: 48px; }
+  .foe-chip b { display: block; font-size: 16px; color: #ffd9d0; }
+  .foe-chip span { font-size: 13px; color: #d8a898; }
+
+  /* Result */
+  .result-box {
+    max-width: 640px; margin: 46px auto; text-align: center;
+    background: rgba(28,22,16,0.94); border: 3px solid #e8b93e; border-radius: 20px;
+    padding: 34px 40px 30px; box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+  }
+  #result-title { font-size: 64px; letter-spacing: 6px; }
+  #result-title.won { color: #ffd23e; text-shadow: 0 3px 0 #8a6d1f, 0 8px 26px rgba(232,185,62,0.4); }
+  #result-title.lost { color: #e04a3a; text-shadow: 0 3px 0 #5c1a12; }
+  #result-stars { font-size: 52px; color: #ffd23e; letter-spacing: 10px; min-height: 62px; }
+  #result-sub { font-size: 19px; color: #e8dcc0; margin: 6px 0 20px; line-height: 1.45; }
+  #result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  #result-stats div { background: #241c14; border: 2px solid #5e5344; border-radius: 12px; padding: 10px 4px; }
+  #result-stats span { display: block; font-size: 13px; letter-spacing: 1px; color: #c9b48c; }
+  #result-stats b { font-size: 32px; color: #ffffff; }
+  .result-buttons { display: flex; gap: 12px; justify-content: center; }
+  .result-buttons .btn { font-size: 18px; padding: 11px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="game-title"><span class="flame">🔥</span> EMBERFALL TACTICS</div>
+  <div class="headline-counts">12 MISSIONS · 8 CLASSES · 10 FOES · 6 TERRAINS</div>
+</header>
+<main>
+  <!-- Campaign map -->
+  <section id="screen-campaign">
+    <div class="screen-head">
+      <h2>⚔ Campaign of the Emberfall</h2>
+      <span class="sub" id="campaign-progress"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-campaign-roster">📜 Squad Roster</button>
+    </div>
+    <div id="campaign-map"></div>
+    <div class="screen-head" style="margin-top:12px">
+      <span class="sub">Pick a mission. Rout foes, seize thrones, survive assaults, slay champions — earn up to ★★★ per mission.</span>
+    </div>
+  </section>
+
+  <!-- Battle -->
+  <section id="screen-battle" style="display:none">
+    <div class="screen-head">
+      <h2 id="battle-title">Mission</h2>
+      <span class="sub" id="battle-objective"></span>
+    </div>
+    <div class="battle-wrap">
+      <canvas id="board" width="868" height="620"></canvas>
+      <div class="side-panel">
+        <div class="counters">
+          <div class="counter"><span>TURN</span><b id="counter-turn">1</b></div>
+          <div class="counter"><span>PHASE</span><b id="counter-phase" class="phase-player">YOUR PHASE</b></div>
+          <div class="counter"><span>SQUAD</span><b id="counter-allies">0</b></div>
+          <div class="counter"><span>FOES</span><b id="counter-foes">0</b></div>
+        </div>
+        <div id="unit-panel"></div>
+        <div id="battle-log"></div>
+        <div class="battle-buttons">
+          <button class="btn" id="btn-to-campaign">🗺 Map</button>
+          <button class="btn" id="btn-battle-roster">📜 Roster</button>
+          <button class="btn" id="btn-restart">↺ Restart</button>
+          <button class="btn btn-end" id="btn-end-turn">End Turn ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roster -->
+  <section id="screen-roster" style="display:none">
+    <div class="screen-head">
+      <h2>📜 Squad Roster — 8 Classes</h2>
+      <span class="sub">Every class joins the campaign and stays. Combine their abilities.</span>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-roster-back">◀ Back</button>
+    </div>
+    <div id="roster-grid"></div>
+    <div class="foe-title">☠ The Enemy — 10 Foe Types</div>
+    <div id="foe-row"></div>
+  </section>
+
+  <!-- Result -->
+  <section id="screen-result" style="display:none">
+    <div class="result-box">
+      <div id="result-title">VICTORY</div>
+      <div id="result-stars">★★★</div>
+      <div id="result-sub"></div>
+      <div id="result-stats"></div>
+      <div class="result-buttons">
+        <button class="btn" id="btn-result-campaign">🗺 Campaign Map</button>
+        <button class="btn" id="btn-result-retry">↺ Replay</button>
+        <button class="btn btn-end" id="btn-next-mission">Next Mission ▶</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
