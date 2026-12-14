@@ -16,7 +16,7 @@ const TERRAIN = {
   "X": { name: "Throne",   cost: 1,  def: 3, avoid: 10, heal: true },
 };
 
-// 8 playable classes. range = [min, max] Manhattan distance.
+// 10 playable classes. range = [min, max] Manhattan distance.
 const CLASSES = {
   knight:   { name: "Knight",   hp: 30, atk: 11, def: 7, spd: 5,  move: 4, range: [1, 1], crit: 5,
               color: "#3f7fbf", dark: "#24507e", icon: "shield",
@@ -42,9 +42,15 @@ const CLASSES = {
   sage:     { name: "Sage",     hp: 17, atk: 13, def: 2, spd: 5,  move: 4, range: [2, 3], crit: 5, aoe: "blast",
               color: "#5b8fe0", dark: "#33589c", icon: "orb",
               ability: "Starfall", desc: "A 3×3 starburst from 2–3 tiles away. Fragile, and utterly devastating.", joins: 8 },
+  paladin:  { name: "Paladin",  hp: 28, atk: 10, def: 6, spd: 6,  move: 5, range: [1, 1], crit: 10, aura: true, healOnKill: 6,
+              color: "#f2d06b", dark: "#a87e1f", icon: "sun",
+              ability: "Dawn Aura", desc: "Allies beside the Paladin take 2 less damage; every kill restores 6 HP.", joins: 10 },
+  warlock:  { name: "Warlock",  hp: 19, atk: 12, def: 3, spd: 7,  move: 5, range: [1, 2], crit: 10, lifesteal: 0.5, dot: 4,
+              color: "#5e2a72", dark: "#38184a", icon: "moon",
+              ability: "Soul Siphon", desc: "Drains half the damage dealt as HP and poisons the foe for 4 a turn.", joins: 12 },
 };
 
-// 10 enemy types, from goblin rabble to the Ash Dragon.
+// 14 enemy types, from goblin rabble to the Ash Dragon.
 const FOES = {
   goblin:     { name: "Goblin",      hp: 16, atk: 8,  def: 2, spd: 7,  move: 5, range: [1, 1], crit: 5,  color: "#7fae4c", dark: "#4d6e2a", icon: "dagger" },
   orc:        { name: "Orc Brute",   hp: 28, atk: 12, def: 4, spd: 4,  move: 4, range: [1, 1], crit: 5,  color: "#5d8a3c", dark: "#38541f", icon: "axe" },
@@ -56,6 +62,10 @@ const FOES = {
   ogre:       { name: "Ogre",        hp: 40, atk: 15, def: 5, spd: 3,  move: 4, range: [1, 1], crit: 5,  color: "#a3703f", dark: "#6e4a24", icon: "axe" },
   wyvern:     { name: "Wyvern",      hp: 24, atk: 13, def: 4, spd: 11, move: 7, range: [1, 1], crit: 15, color: "#b04a6b", dark: "#74304a", icon: "wing", fly: true },
   dragon:     { name: "Ash Dragon",  hp: 64, atk: 17, def: 8, spd: 7,  move: 5, range: [1, 2], crit: 10, color: "#c23b2e", dark: "#7c2118", icon: "dragon", fly: true, aoe: "cross" },
+  shaman:     { name: "Hex Shaman",  hp: 18, atk: 11, def: 2, spd: 6,  move: 5, range: [1, 2], crit: 5,  color: "#4e8c6b", dark: "#2c5540", icon: "hex", dot: 3 },
+  revenant:   { name: "Revenant",    hp: 26, atk: 12, def: 4, spd: 8,  move: 6, range: [1, 1], crit: 15, color: "#9aa3ad", dark: "#5c646e", icon: "skull", lifesteal: 0.5 },
+  gargoyle:   { name: "Gargoyle",    hp: 27, atk: 12, def: 8, spd: 6,  move: 6, range: [1, 1], crit: 5,  color: "#7a7f8c", dark: "#4a4e59", icon: "wing", fly: true },
+  dreadknight:{ name: "Dread Knight",hp: 32, atk: 13, def: 7, spd: 5,  move: 4, range: [1, 1], crit: 10, color: "#3a3f4a", dark: "#1e2129", icon: "shield", aura: true },
 };
 
 // Six biome palettes; terrain colors shift per mission.
@@ -207,7 +217,7 @@ const MISSIONS = [
     party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
     foes: [["ogre", 12, 4], ["warg", 11, 1], ["cultist", 10, 3], ["boneknight", 11, 6], ["necro", 12, 8], ["warg", 11, 9], ["darkarcher", 10, 7], ["orc", 12, 2], ["wyvern", 11, 5]] },
   { name: "Throne of Thorns", biome: "autumn", objective: "seize", par: 10,
-    brief: "The usurper's guard holds the thorn throne. Cut through and seize it.",
+    brief: "The usurper's guard holds the thorn throne. The Paladin joins — seize it under the Dawn Aura.",
     map: [
       ".FF....FF...X.",
       "FF..TT....FF..",
@@ -219,8 +229,8 @@ const MISSIONS = [
       "..F.....F.....",
       ".FF..F....FF..",
       "....FF....F..."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["boneknight", 11, 1], ["necro", 12, 3], ["darkarcher", 10, 4], ["ogre", 11, 6], ["cultist", 9, 2], ["warg", 10, 8], ["boneknight", 12, 7], ["darkarcher", 11, 9], ["orc", 9, 6], ["cultist", 12, 5]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin"],
+    foes: [["boneknight", 11, 1], ["necro", 12, 3], ["darkarcher", 10, 4], ["ogre", 11, 6], ["shaman", 9, 2], ["warg", 10, 8], ["boneknight", 12, 7], ["darkarcher", 11, 9], ["revenant", 9, 6], ["cultist", 12, 5]] },
   { name: "Wyvern Roost", biome: "meadow", objective: "rout", par: 10,
     brief: "The last roost before the caldera. Rout every wing and claw that guards it.",
     map: [
@@ -234,10 +244,10 @@ const MISSIONS = [
       ".FF..MM.WW.F..",
       "....MMM.WW....",
       "..F..MM....F.."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["wyvern", 11, 0], ["wyvern", 12, 3], ["wyvern", 11, 6], ["necro", 10, 4], ["ogre", 12, 7], ["boneknight", 10, 8], ["darkarcher", 12, 5], ["warg", 9, 2], ["cultist", 11, 9], ["wyvern", 12, 9]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin"],
+    foes: [["wyvern", 11, 0], ["wyvern", 12, 3], ["wyvern", 11, 6], ["necro", 10, 4], ["ogre", 12, 7], ["boneknight", 10, 8], ["darkarcher", 12, 5], ["gargoyle", 9, 2], ["shaman", 11, 9], ["wyvern", 12, 9]] },
   { name: "Glacier of Chains", biome: "snow", objective: "rout", par: 10,
-    brief: "Bone Knights march the glacier road in chains of ice. Shatter the column and rout it.",
+    brief: "Bone Knights march the glacier road. The Warlock joins to siphon their souls — rout the column.",
     map: [
       "..MM..FF..MM..",
       ".MMM.TT.MMM.F.",
@@ -249,8 +259,8 @@ const MISSIONS = [
       ".FF..MM....F..",
       "....MMM..TT...",
       "..F..MM....F.."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["boneknight", 10, 1], ["wyvern", 12, 2], ["necro", 11, 4], ["darkarcher", 12, 5], ["boneknight", 10, 7], ["cultist", 9, 3], ["wyvern", 11, 8], ["orc", 9, 6], ["darkarcher", 12, 9], ["necro", 12, 7]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin", "warlock"],
+    foes: [["boneknight", 10, 1], ["wyvern", 12, 2], ["necro", 11, 4], ["darkarcher", 12, 5], ["boneknight", 10, 7], ["shaman", 9, 3], ["wyvern", 11, 8], ["dreadknight", 9, 6], ["darkarcher", 12, 9], ["necro", 12, 7]] },
   { name: "Oasis of Knives", biome: "desert", objective: "seize", par: 10,
     brief: "Assassins guard the oasis throne. Cross the dunes and seize it before nightfall.",
     map: [
@@ -264,8 +274,8 @@ const MISSIONS = [
       ".M...WW..TT...",
       "....FF....M...",
       "..F.....F....."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["warg", 10, 1], ["darkarcher", 12, 2], ["cultist", 9, 4], ["boneknight", 11, 5], ["warg", 12, 7], ["necro", 10, 8], ["darkarcher", 12, 9], ["orc", 9, 6], ["cultist", 11, 3], ["wyvern", 12, 4]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin", "warlock"],
+    foes: [["warg", 10, 1], ["darkarcher", 12, 2], ["shaman", 9, 4], ["boneknight", 11, 5], ["warg", 12, 7], ["necro", 10, 8], ["darkarcher", 12, 9], ["revenant", 9, 6], ["gargoyle", 11, 3], ["wyvern", 12, 4]] },
   { name: "Drowned Cathedral", biome: "swamp", objective: "survive", turns: 8, par: 8,
     brief: "Survive 8 turns inside the drowned cathedral while the bell-wardens ring the flood in.",
     map: [
@@ -279,8 +289,8 @@ const MISSIONS = [
       "....WW..F..F..",
       ".FF.WW....TT..",
       "....WW..F....."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["necro", 10, 1], ["cultist", 9, 3], ["boneknight", 11, 2], ["warg", 10, 6], ["darkarcher", 12, 4], ["ogre", 11, 7], ["cultist", 12, 8], ["necro", 12, 5], ["wyvern", 11, 9], ["boneknight", 10, 8]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin", "warlock"],
+    foes: [["necro", 10, 1], ["shaman", 9, 3], ["boneknight", 11, 2], ["warg", 10, 6], ["darkarcher", 12, 4], ["ogre", 11, 7], ["revenant", 12, 8], ["necro", 12, 5], ["wyvern", 11, 9], ["boneknight", 10, 8]] },
   { name: "Warlord of Amberwood", biome: "autumn", objective: "boss", par: 11,
     brief: "The ogre warlord has taken the Amberwood. Slay him and the road to the caldera opens.",
     map: [
@@ -294,8 +304,8 @@ const MISSIONS = [
       "..F.....F.....",
       ".FF..F....FF..",
       "....FF....F..."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["ogre", 12, 4, "boss"], ["boneknight", 10, 2], ["necro", 11, 7], ["wyvern", 11, 1], ["darkarcher", 12, 8], ["cultist", 9, 4], ["warg", 10, 8], ["boneknight", 12, 6], ["darkarcher", 11, 9], ["cultist", 9, 6]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin", "warlock"],
+    foes: [["ogre", 12, 4, "boss"], ["boneknight", 10, 2], ["necro", 11, 7], ["wyvern", 11, 1], ["darkarcher", 12, 8], ["dreadknight", 9, 4], ["warg", 10, 8], ["boneknight", 12, 6], ["darkarcher", 11, 9], ["shaman", 9, 6]] },
   { name: "Heart of the Ash Dragon", biome: "volcanic", objective: "boss", par: 12,
     brief: "Everything has led here. Slay the Ash Dragon and end the Emberfall.",
     map: [
@@ -309,8 +319,8 @@ const MISSIONS = [
       ".F......WW....",
       "....TT..WW..M.",
       "..F.....WW...."],
-    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage"],
-    foes: [["dragon", 12, 4, "boss"], ["boneknight", 10, 2], ["necro", 11, 7], ["wyvern", 11, 1], ["ogre", 10, 6], ["cultist", 9, 4], ["darkarcher", 12, 8], ["boneknight", 11, 9], ["wyvern", 12, 2], ["cultist", 9, 8]] },
+    party: ["knight", "archer", "mage", "cleric", "cavalier", "rogue", "lancer", "sage", "paladin", "warlock"],
+    foes: [["dragon", 12, 4, "boss"], ["boneknight", 10, 2], ["necro", 11, 7], ["wyvern", 11, 1], ["ogre", 10, 6], ["shaman", 9, 4], ["gargoyle", 12, 8], ["boneknight", 11, 9], ["wyvern", 12, 2], ["dreadknight", 9, 8]] },
 ];
 
 const OBJECTIVE_TEXT = {

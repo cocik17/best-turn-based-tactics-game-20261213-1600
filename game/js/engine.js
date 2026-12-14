@@ -40,7 +40,7 @@ function makeUnit(side, typeKey, x, y, boss) {
   const base = side === "player" ? CLASSES[typeKey] : FOES[typeKey];
   const u = Object.assign({}, base, {
     side, type: typeKey, x, y, boss: !!boss,
-    hp: base.hp, maxhp: base.hp, moved: false, acted: false,
+    hp: base.hp, maxhp: base.hp, moved: false, acted: false, poison: 0,
     px: x, py: y, flash: 0, lungeX: 0, lungeY: 0,
   });
   if (boss && typeKey !== "dragon") { u.hp = u.maxhp = Math.round(base.hp * 1.5); u.atk += 2; }
@@ -168,12 +168,18 @@ function deselect() {
   refreshBattleUI();
 }
 
+// Dawn Aura / dread aura: an ally with `aura` beside the defender blunts every hit by 2.
+function auraGuard(defender) {
+  return alive(defender.side).some(u => u !== defender && u.aura &&
+    manhattan(u.x, u.y, defender.x, defender.y) === 1) ? 2 : 0;
+}
+
 // Damage preview: what the attacker deals, hit chance, crit, and the counter.
 function forecast(attacker, defender) {
   const tDef = terrainAt(defender.x, defender.y);
   let dmg = attacker.atk - defender.def - tDef.def;
-  if (attacker.type === "knight") dmg = dmg; // aegis applies when defending, below
   if (defender.type === "knight") dmg -= 3;
+  dmg -= auraGuard(defender);
   if (attacker.type === "cavalier" && attacker.chargeBonus) dmg += 4;
   dmg = Math.max(1, dmg);
   let hit = 92 + (attacker.spd - defender.spd) * 2 - tDef.avoid;
@@ -184,6 +190,7 @@ function forecast(attacker, defender) {
     const aDef = terrainAt(attacker.x, attacker.y);
     let cdmg = defender.atk - attacker.def - aDef.def;
     if (attacker.type === "knight") cdmg -= 3;
+    cdmg -= auraGuard(attacker);
     cdmg = Math.max(1, cdmg);
     let chit = 92 + (defender.spd - attacker.spd) * 2 - aDef.avoid;
     chit = Math.max(55, Math.min(100, chit));
@@ -257,6 +264,32 @@ async function strike(attacker, defender, scale) {
   logLine(attacker.name + (crit ? " crits " : " hits ") + defender.name + " for " + dealt + (defender.hp <= 0 ? " — slain!" : " (" + defender.hp + " HP left)."));
   sfxHit(crit);
   if (attacker.side === "player") state.stats.damage += dealt;
+  // Soul Siphon / revenant hunger: drain part of the damage back as HP.
+  if (attacker.lifesteal && attacker.hp > 0) {
+    const drained = Math.min(attacker.maxhp - attacker.hp, Math.floor(dealt * attacker.lifesteal));
+    if (drained > 0) {
+      attacker.hp += drained;
+      addFloater(attacker.x, attacker.y, "+" + drained, "#c792ea");
+      if (attacker.side === "player") state.stats.healing += drained;
+      logLine(attacker.name + " siphons " + drained + " HP from the wound.");
+    }
+  }
+  // Poison hex: a surviving defender keeps taking damage each turn.
+  if (attacker.dot && defender.hp > 0 && !defender.poison) {
+    defender.poison = attacker.dot;
+    addFloater(defender.x, defender.y, "POISON", "#9be15d");
+    logLine(defender.name + " is poisoned (" + attacker.dot + " HP a turn).");
+  }
+  // Dawn Aura's mercy: the Paladin is restored by every foe felled.
+  if (attacker.healOnKill && defender.hp <= 0 && attacker.hp > 0) {
+    const restored = Math.min(attacker.healOnKill, attacker.maxhp - attacker.hp);
+    if (restored > 0) {
+      attacker.hp += restored;
+      addFloater(attacker.x, attacker.y, "+" + restored, "#ffd23e");
+      if (attacker.side === "player") state.stats.healing += restored;
+      logLine(attacker.name + " is restored by the dawn (+" + restored + " HP).");
+    }
+  }
   if (defender.hp <= 0) {
     if (defender.side === "enemy") state.stats.kills++;
     else state.stats.losses++;
@@ -363,12 +396,29 @@ function aiPlan(unit) {
   return bestTile;
 }
 
+// Poison ticks at the start of the poisoned side's phase; it can kill.
+function tickPoison(side) {
+  for (const u of alive(side)) {
+    if (!u.poison) continue;
+    u.hp = Math.max(0, u.hp - u.poison);
+    u.flash = 1;
+    addFloater(u.x, u.y, "-" + u.poison + " poison", "#9be15d");
+    logLine(u.name + " suffers " + u.poison + " poison damage" + (u.hp <= 0 ? " — slain!" : " (" + u.hp + " HP left)."));
+    if (u.hp <= 0) {
+      if (u.side === "enemy") state.stats.kills++;
+      else state.stats.losses++;
+    }
+  }
+}
+
 async function endTurn() {
   if (state.phase !== "player" || state.busy) return;
   deselect();
   state.phase = "enemy";
   refreshBattleUI();
   logLine("— Enemy phase, turn " + state.turn + " —");
+  tickPoison("enemy");
+  if (checkBattleEnd()) return;
   await sleep(420);
   for (const foe of alive("enemy")) {
     if (state.phase === "over") return;
@@ -394,6 +444,7 @@ async function endTurn() {
     }
   }
   state.phase = "player";
+  tickPoison("player");
   logLine("— Turn " + state.turn + ": your move —");
   sfxTurn();
   if (!checkBattleEnd()) refreshBattleUI();

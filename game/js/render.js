@@ -205,6 +205,30 @@ function drawClassIcon(ctx, icon, cx, cy, s, ink) {
     ctx.quadraticCurveTo(cx + s * 0.1, cy + s * 0.3, cx + s * 0.3, cy + s * 0.75);
     ctx.quadraticCurveTo(cx - s * 0.4, cy + s * 0.55, cx - s, cy + s * 0.7);
     ctx.fill();
+  } else if (icon === "sun") {
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.5, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * s * 0.68, cy + Math.sin(a) * s * 0.68);
+      ctx.lineTo(cx + Math.cos(a) * s, cy + Math.sin(a) * s);
+      ctx.stroke();
+    }
+  } else if (icon === "moon") {
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.9, Math.PI * 0.35, Math.PI * 1.65); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + s * 0.45, cy, s * 0.72, Math.PI * 1.5, Math.PI * 0.5, true); ctx.stroke();
+    drawStar(ctx, cx + s * 0.72, cy - s * 0.72, s * 0.3, ink);
+  } else if (icon === "hex") {
+    drawStar(ctx, cx, cy, s * 0.95, ink);
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.34, 0, Math.PI * 2); ctx.stroke();
+  } else if (icon === "skull") {
+    ctx.beginPath(); ctx.arc(cx, cy - s * 0.18, s * 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(cx - s * 0.42, cy + s * 0.42, s * 0.84, s * 0.5);
+    ctx.save();
+    ctx.fillStyle = "#2b2f36";
+    ctx.beginPath(); ctx.arc(cx - s * 0.32, cy - s * 0.18, s * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + s * 0.32, cy - s * 0.18, s * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   } else if (icon === "dragon") {
     ctx.beginPath();
     ctx.moveTo(cx - s, cy + s * 0.8);
@@ -242,7 +266,7 @@ function drawUnit(ctx, unit) {
   ctx.strokeStyle = "rgba(0,0,0,0.45)";
   ctx.lineWidth = 2;
   ctx.stroke();
-  drawClassIcon(ctx, unit.icon, cx, cy, r * 0.58, unit.type === "cleric" || unit.type === "boneknight" ? "#8c2f26" : "#ffffff");
+  drawClassIcon(ctx, unit.icon, cx, cy, r * 0.58, ["cleric", "boneknight", "paladin", "revenant"].includes(unit.type) ? "#8c2f26" : "#ffffff");
   if (unit.boss) drawStar(ctx, cx + r - 2, cy - r + 2, 10, "#ffd23e");
   if (unit.fly) {
     ctx.fillStyle = "rgba(255,255,255,0.85)";

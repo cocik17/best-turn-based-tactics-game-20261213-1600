@@ -1,6 +1,6 @@
 // Emberfall Tactics — a turn-based tactics campaign for the make.fun
 // best-turn-based-tactics-game bounty. The campaign runs 16 missions across
-// 6 biomes, fielding 8 unit classes against 10 foe types over 6 terrain
+// 6 biomes, fielding 10 unit classes against 14 foe types over 6 terrain
 // types, with 4 objective types (rout, seize, survive, slay the boss) deciding how
 // each battle is won. The game itself is the static browser build in game/
 // (plain HTML/CSS/JS, no network, loads offline); screenshots/ holds the 4
@@ -21,8 +21,8 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const ENTRY = {
   title: 'Emberfall Tactics',
   missions: 16,
-  classes: 8,
-  foes: 10,
+  classes: 10,
+  foes: 14,
   terrains: 6,
   biomes: 6,
   objectives: 4,

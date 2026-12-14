@@ -8,7 +8,7 @@ A complete turn-based tactics campaign in the browser, built for the
 [make.fun best turn-based tactics game bounty](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600).
 New to make.fun? Join with my referral: https://make.fun/r/ydyxtegc
 
-**16 missions · 8 classes · 10 foe types · 6 terrain types · 6 biomes · 4 objective types**
+**16 missions · 10 classes · 14 foe types · 6 terrain types · 6 biomes · 4 objective types**
 
 Lead a growing squad across the Ember Meadow, the Amberwood, the Frostreach,
 the Sunscar Dunes, the Mirelands and the Cinder Wastes. Rout ambushes, seize
@@ -32,7 +32,7 @@ Open `game/index.html` in a desktop browser — no build step, no network.
 
 Keyboard: `Enter`/`Space` ends the turn, `Esc` cancels selection.
 
-## The squad — 8 classes
+## The squad — 10 classes
 
 | Class | Ability | Role |
 |---|---|---|
@@ -44,14 +44,18 @@ Keyboard: `Enter`/`Space` ends the turn, `Esc` cancels selection.
 | Rogue | Assassinate (35% crit, forest-walk) | Glass cannon |
 | Lancer | Piercing Line (hits the foe behind) | Formation breaker |
 | Sage | Starfall (3×3 blast, range 2–3) | Fragile artillery |
+| Paladin | Dawn Aura (adjacent allies −2 damage, +6 HP per kill) | Guardian |
+| Warlock | Soul Siphon (lifesteal + poison) | Drain caster |
 
 Classes join across the campaign (Cavalier in Mission 2, Rogue in 4, Lancer
-in 6, Sage in 8) and stay in your squad.
+in 6, Sage in 8, Paladin in 10, Warlock in 12) and stay in your squad.
 
-## The enemy — 10 foe types
+## The enemy — 14 foe types
 
 Goblin, Orc Brute, Dark Archer, Cultist, Warg Rider, Bone Knight,
-Necromancer, Ogre, flying Wyvern, and the Ash Dragon boss — each with its own
+Necromancer, Ogre, flying Wyvern, poison-hexing Hex Shaman, life-draining
+Revenant, stone-skinned flying Gargoyle, aura-guarded Dread Knight, and the
+Ash Dragon boss — each with its own
 stats, range, and silhouette. Bosses are marked with a gold star.
 
 ## Terrain matters

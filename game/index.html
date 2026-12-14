@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emberfall Tactics — 12 Missions · 8 Classes · 10 Foes</title>
+<title>Emberfall Tactics — 16 Missions · 10 Classes · 14 Foes</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -125,12 +125,12 @@
   .battle-buttons .btn-end { flex: 1.6; }
 
   /* Roster */
-  #roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1240px; margin: 0 auto; }
+  #roster-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 1240px; margin: 0 auto; }
   .class-card {
     display: flex; gap: 10px; align-items: flex-start; background: rgba(28,22,16,0.92);
-    border: 2px solid #8a7350; border-radius: 14px; padding: 8px 12px;
+    border: 2px solid #8a7350; border-radius: 14px; padding: 6px 12px;
   }
-  .class-card canvas { flex: 0 0 auto; width: 76px; height: 76px; }
+  .class-card canvas { flex: 0 0 auto; width: 54px; height: 54px; }
   .class-card > div { flex: 1; min-width: 0; }
   .class-card h3 { font-size: 21px; color: #ffd9a0; }
   .class-card .ability { margin-bottom: 5px; font-size: 13.5px; }
@@ -140,14 +140,14 @@
   .stat-bar { height: 8px; background: #453a2a; border-radius: 4px; overflow: hidden; }
   .stat-bar div { height: 100%; background: linear-gradient(90deg, #e0683c, #e8b93e); }
   .range-line { font-size: 13px; color: #ffb37a; margin-top: 4px; }
-  .foe-title { max-width: 1240px; margin: 10px auto 6px; font-size: 20px; color: #ff9a7a; }
-  #foe-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 1240px; margin: 0 auto; }
+  .foe-title { max-width: 1240px; margin: 7px auto 5px; font-size: 20px; color: #ff9a7a; }
+  #foe-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; max-width: 1240px; margin: 0 auto; }
   .foe-chip {
     display: flex; align-items: center; gap: 8px; background: rgba(40,24,20,0.92);
     border: 2px solid #8a4a3a; border-radius: 12px; padding: 3px 10px;
   }
-  .foe-chip canvas { flex: 0 0 auto; width: 48px; height: 48px; }
-  .foe-chip b { display: block; font-size: 16px; color: #ffd9d0; }
+  .foe-chip canvas { flex: 0 0 auto; width: 40px; height: 40px; }
+  .foe-chip b { display: block; font-size: 14.5px; color: #ffd9d0; }
   .foe-chip span { font-size: 13px; color: #d8a898; }
 
   /* Result */
@@ -172,7 +172,7 @@
 <body>
 <header>
   <div class="game-title"><span class="flame">🔥</span> EMBERFALL TACTICS</div>
-  <div class="headline-counts">16 MISSIONS · 8 CLASSES · 10 FOES · 6 TERRAINS</div>
+  <div class="headline-counts">16 MISSIONS · 10 CLASSES · 14 FOES · 6 TERRAINS</div>
 </header>
 <main>
   <!-- Campaign map -->
@@ -219,13 +219,13 @@
   <!-- Roster -->
   <section id="screen-roster" style="display:none">
     <div class="screen-head">
-      <h2>📜 Squad Roster — 8 Classes</h2>
+      <h2>📜 Squad Roster — 10 Classes</h2>
       <span class="sub">Every class joins the campaign and stays. Combine their abilities.</span>
       <span class="spacer"></span>
       <button class="btn" id="btn-roster-back">◀ Back</button>
     </div>
     <div id="roster-grid"></div>
-    <div class="foe-title">☠ The Enemy — 10 Foe Types</div>
+    <div class="foe-title">☠ The Enemy — 14 Foe Types</div>
     <div id="foe-row"></div>
   </section>
 

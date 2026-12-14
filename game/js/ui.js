@@ -100,7 +100,9 @@ function renderRoster() {
     const fake = Object.assign({}, f, { side: "enemy" });
     chip.appendChild(spriteCanvas(fake, 58));
     const label = document.createElement("div");
-    label.innerHTML = "<b>" + f.name + "</b><span>HP " + f.hp + " · ATK " + f.atk + (f.fly ? " · FLY" : "") + "</span>";
+    label.innerHTML = "<b>" + f.name + "</b><span>HP " + f.hp + " · ATK " + f.atk +
+      (f.fly ? " · FLY" : "") + (f.dot ? " · POISON" : "") + (f.lifesteal ? " · DRAIN" : "") +
+      (f.aura ? " · AURA" : "") + "</span>";
     chip.appendChild(label);
     foeRow.appendChild(chip);
   }
@@ -133,6 +135,9 @@ function refreshBattleUI() {
       "<span>Crit</span><b>" + f.crit + "%</b>" +
       (u.aoe ? "<span>Splash</span><b>" + (u.aoe === "cross" ? "cross" : "3×3") + " at 60%</b>" : "") +
       (u.pierce ? "<span>Pierce</span><b>foe behind at 70%</b>" : "") +
+      (u.lifesteal ? "<span>Siphon</span><b>drains " + Math.round(u.lifesteal * 100) + "% as HP</b>" : "") +
+      (u.dot ? "<span>Poison</span><b>" + u.dot + " HP a turn</b>" : "") +
+      (u.healOnKill ? "<span>On kill</span><b>+" + u.healOnKill + " HP</b>" : "") +
       (f.counter ? "<span>Counter</span><b>" + f.counter.dmg + " dmg · " + f.counter.hit + "% hit</b>"
                  : "<span>Counter</span><b>none</b>") +
       "</div>" +
