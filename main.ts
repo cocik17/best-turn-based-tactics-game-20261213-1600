@@ -1,16 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Emberfall Tactics — a turn-based tactics campaign for the make.fun
+// best-turn-based-tactics-game bounty. The campaign runs 12 missions across
+// 6 biomes, fielding 8 unit classes against 10 foe types over 6 terrain
+// types, with 4 objective types (rout, seize, survive, escort) deciding how
+// each battle is won. The game itself is the static browser build in game/
+// (plain HTML/CSS/JS, no network, loads offline); screenshots/ holds the 4
+// judge screenshots, the first by name being the cover. This entrypoint
+// copies game/ and screenshots/ to /output and writes dossier.json, the
+// summary the judge reads, using the vendored make.fun library.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -18,6 +16,21 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+// The entry at a glance: what the campaign ships, counted the way the cover counts it.
+const ENTRY = {
+  title: 'Emberfall Tactics',
+  missions: 12,
+  classes: 8,
+  foes: 10,
+  terrains: 6,
+  biomes: 6,
+  objectives: 4,
+};
+console.log(
+  `${ENTRY.title}: ${ENTRY.missions} missions, ${ENTRY.classes} classes, ${ENTRY.foes} foe types, ` +
+  `${ENTRY.terrains} terrains, ${ENTRY.biomes} biomes, ${ENTRY.objectives} objective types`,
+);
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
