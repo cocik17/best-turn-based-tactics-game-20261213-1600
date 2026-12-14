@@ -14,10 +14,12 @@ function showScreen(name) {
 }
 
 // ---------- Campaign map ----------
-const NODE_POS = [
-  [82, 415], [159, 185], [236, 415], [313, 185], [390, 415], [467, 185],
-  [544, 415], [621, 185], [698, 415], [775, 185], [852, 415], [929, 185],
-];
+// 16 nodes in a snake: top row left to right, bottom row right to left.
+const NODE_POS = [];
+for (let i = 0; i < 16; i++) {
+  const col = i < 8 ? i : 15 - i;
+  NODE_POS.push([70 + col * 124, i < 8 ? 148 : 412]);
+}
 
 function renderCampaign() {
   const wrap = $("campaign-map");

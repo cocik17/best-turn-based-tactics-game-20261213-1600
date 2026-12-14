@@ -8,7 +8,7 @@ A complete turn-based tactics campaign in the browser, built for the
 [make.fun best turn-based tactics game bounty](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600).
 New to make.fun? Join with my referral: https://make.fun/r/ydyxtegc
 
-**12 missions · 8 classes · 10 foe types · 6 terrain types · 6 biomes · 4 objective types**
+**16 missions · 8 classes · 10 foe types · 6 terrain types · 6 biomes · 4 objective types**
 
 Lead a growing squad across the Ember Meadow, the Amberwood, the Frostreach,
 the Sunscar Dunes, the Mirelands and the Cinder Wastes. Rout ambushes, seize
@@ -67,7 +67,7 @@ forecast and explained in the battle log ("misses — Forest cover +15 avoid").
 ## Structure
 
 - `game/index.html` — page, layout, and styles
-- `game/js/data.js` — classes, foes, terrain, biomes, and all 12 missions
+- `game/js/data.js` — classes, foes, terrain, biomes, and all 16 missions
 - `game/js/engine.js` — movement (Dijkstra over terrain costs), combat,
   forecasts, enemy AI, objectives, win/lose
 - `game/js/render.js` — canvas board, terrain art, unit sprites, overlays
